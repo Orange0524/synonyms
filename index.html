@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>近义词高阶训练 · 含释义</title>
+    <style>
+        /* 全局重置 & 字体 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+            background: #f5f7fb;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .app {
+            max-width: 820px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 32px;
+            box-shadow: 0 20px 60px rgba(0, 20, 40, 0.10);
+            padding: 36px 40px 44px;
+            transition: all 0.2s;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .progress-text {
+            font-size: 15px;
+            font-weight: 500;
+            color: #3b4a5e;
+            letter-spacing: 0.3px;
+            background: #f0f3f8;
+            padding: 6px 18px;
+            border-radius: 40px;
+        }
+
+        .score-text {
+            font-size: 15px;
+            font-weight: 600;
+            color: #1e2b3c;
+            background: #e6edf7;
+            padding: 6px 20px;
+            border-radius: 40px;
+        }
+        .score-text span {
+            color: #0f6cbf;
+        }
+
+        .progress-bar-wrap {
+            width: 100%;
+            height: 6px;
+            background: #e9edf4;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #3b8cff, #6c5ce7);
+            border-radius: 10px;
+            transition: width 0.35s ease;
+        }
+
+        .question-area {
+            margin-bottom: 28px;
+        }
+
+        .sentence {
+            font-size: 21px;
+            line-height: 1.7;
+            color: #121c2a;
+            font-weight: 450;
+            background: #f8faff;
+            padding: 22px 26px;
+            border-radius: 18px;
+            border-left: 5px solid #3b8cff;
+            margin-bottom: 8px;
+        }
+        .sentence .highlight-word {
+            font-weight: 700;
+            color: #0a4b8a;
+            background: #dce8fa;
+            padding: 0 6px;
+            border-radius: 6px;
+        }
+
+        .prompt {
+            font-size: 15px;
+            color: #5b6f83;
+            margin-top: 8px;
+            padding-left: 6px;
+            font-weight: 450;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin: 24px 0 28px;
+        }
+
+        @media (max-width: 580px) {
+            .options {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+            .app {
+                padding: 24px 18px 28px;
+            }
+            .sentence {
+                font-size: 18px;
+                padding: 16px 18px;
+            }
+        }
+
+        .option-btn {
+            background: #f4f7fd;
+            border: 2px solid transparent;
+            border-radius: 16px;
+            padding: 16px 20px;
+            font-size: 17px;
+            font-weight: 500;
+            color: #1c2a3a;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .option-btn:hover:not(.disabled) {
+            background: #eaf0fa;
+            border-color: #b6cae5;
+            transform: translateY(-1px);
+        }
+
+        .option-btn .letter {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #dce4ef;
+            color: #1f3142;
+            font-weight: 600;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .option-btn.correct {
+            background: #dff0e6;
+            border-color: #1f8b4c;
+            box-shadow: 0 0 0 2px rgba(31, 139, 76, 0.15);
+        }
+        .option-btn.correct .letter {
+            background: #1f8b4c;
+            color: #fff;
+        }
+
+        .option-btn.wrong {
+            background: #fce9e9;
+            border-color: #c73b3b;
+            box-shadow: 0 0 0 2px rgba(199, 59, 59, 0.12);
+        }
+        .option-btn.wrong .letter {
+            background: #c73b3b;
+            color: #fff;
+        }
+
+        .option-btn.disabled {
+            cursor: default;
+            opacity: 0.85;
+        }
+
+        .feedback-area {
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 4px;
+            margin-bottom: 10px;
+        }
+
+        .feedback-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .feedback-msg {
+            font-size: 16px;
+            font-weight: 500;
+            flex: 1;
+        }
+        .feedback-msg.correct-text {
+            color: #1a7539;
+        }
+        .feedback-msg.wrong-text {
+            color: #b13a3a;
+        }
+
+        .definition-box {
+            background: #f0f5ff;
+            padding: 14px 20px;
+            border-radius: 14px;
+            font-size: 16px;
+            line-height: 1.6;
+            color: #1a2b3f;
+            border-left: 4px solid #5b7cfa;
+            display: none;
+        }
+        .definition-box strong {
+            color: #0a2e6e;
+        }
+
+        .next-btn {
+            background: #1a2c44;
+            color: #fff;
+            border: none;
+            padding: 12px 32px;
+            border-radius: 40px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s, transform 0.1s;
+            margin-left: auto;
+            box-shadow: 0 4px 10px rgba(26, 44, 68, 0.15);
+        }
+        .next-btn:hover {
+            background: #0f1f33;
+            transform: scale(1.01);
+        }
+        .next-btn:active {
+            transform: scale(0.97);
+        }
+        .next-btn:disabled {
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        .footer-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-top: 18px;
+            padding-top: 18px;
+            border-top: 1px solid #eef2f8;
+        }
+
+        .restart-btn {
+            background: transparent;
+            border: 1.5px solid #c9d4e3;
+            padding: 8px 22px;
+            border-radius: 40px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #3d5269;
+            cursor: pointer;
+            transition: all 0.12s;
+        }
+        .restart-btn:hover {
+            background: #eef3fc;
+            border-color: #8ca3c0;
+        }
+
+        .counter-info {
+            font-size: 14px;
+            color: #6b7f96;
+            font-weight: 450;
+        }
+
+        .finish-screen {
+            text-align: center;
+            padding: 30px 10px 12px;
+        }
+        .finish-screen .big-score {
+            font-size: 60px;
+            font-weight: 700;
+            color: #0f2b4a;
+            background: #eaf1fb;
+            display: inline-block;
+            padding: 6px 38px;
+            border-radius: 80px;
+            margin: 16px 0 10px;
+        }
+        .finish-screen .sub {
+            font-size: 18px;
+            color: #2f445b;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app" id="app">
+        <div class="header">
+            <span class="progress-text" id="progressText">第 1 / 108 题</span>
+            <span class="score-text">✅ <span id="scoreNum">0</span></span>
+        </div>
+
+        <div class="progress-bar-wrap">
+            <div class="progress-bar-fill" id="progressFill"></div>
+        </div>
+
+        <div id="mainArea">
+            <div class="question-area">
+                <div class="sentence" id="sentenceDisplay"></div>
+                <div class="prompt">👇 选择句中 <strong>划线词</strong> 的近义词</div>
+            </div>
+
+            <div class="options" id="optionsContainer"></div>
+
+            <div class="feedback-area">
+                <div class="feedback-row">
+                    <span class="feedback-msg" id="feedbackMsg"></span>
+                    <button class="next-btn" id="nextBtn">下一题 →</button>
+                </div>
+                <div class="definition-box" id="definitionDisplay"></div>
+            </div>
+
+            <div class="footer-controls">
+                <button class="restart-btn" id="restartBtn">⟳ 重新开始</button>
+                <span class="counter-info" id="counterInfo">已答 0 题</span>
+            </div>
+        </div>
+
+        <div id="finishScreen" class="finish-screen hidden">
+            <div style="font-size: 48px; margin-bottom: 6px;">🎉</div>
+            <div class="sub">全部完成！</div>
+            <div class="big-score" id="finalScore">0</div>
+            <div class="sub" style="margin-top: 4px;">/ <span id="totalCount">108</span> 题正确</div>
+            <button class="restart-btn" style="margin-top: 28px; padding: 12px 40px; font-size: 16px;" id="restartFromFinish">⟳ 再来一次</button>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // 数据：108 个单词对 + 高阶例句 + 中文释义
+        // ============================================================
+        const wordData = [
+            { word: 'nostalgic', synonyms: ['wistful'], definition: '怀旧的，留恋过去的', example: 'As she flipped through the yellowed yearbook, a wave of <b>nostalgic</b> melancholy washed over her, transporting her back to the carefree summers of her youth.' },
+            { word: 'vagary', synonyms: ['quirk'], definition: '异想天开，奇想，变幻莫测', example: 'The stock market’s <b>vagary</b> often baffles even the most seasoned analysts, rendering long-term predictions largely futile.' },
+            { word: 'degeneration', synonyms: ['deterioration'], definition: '退化，堕落，恶化', example: 'The gradual <b>degeneration</b> of the urban infrastructure was starkly evident in the crumbling bridges and pothole-ridden streets that once symbolized prosperity.' },
+            { word: 'aftermath', synonyms: ['repercussions', 'after-effects'], definition: '后果，余波', example: 'In the <b>aftermath</b> of the financial crisis, stringent regulatory reforms were implemented to prevent a similar systemic collapse.' },
+            { word: 'stature', synonyms: ['reputation', 'repute'], definition: '声望，地位，身高', example: 'Through decades of groundbreaking research, the Nobel laureate achieved an intellectual <b>stature</b> that few contemporaries could rival.' },
+            { word: 'provincial', synonyms: ['unsophisticated', 'narrow-minded'], definition: '偏狭的，乡气的，守旧的', example: 'His <b>provincial</b> attitude towards global cuisine was painfully apparent when he refused to eat anything other than traditional meat and potatoes.' },
+            { word: 'precipitate', synonyms: ['hurl', 'catapult', 'throw', 'plunge'], definition: '促使...突然发生，猛抛', example: 'The controversial decision could <b>precipitate</b> a diplomatic row that might destabilize the entire region for years to come.' },
+            { word: 'mores', synonyms: ['customs', 'conventions'], definition: '风俗，习惯，道德观念', example: 'The rigid social <b>mores</b> of the Victorian era dictated every aspect of public behavior, from dress codes to appropriate conversational topics.' },
+            { word: 'transitory', synonyms: ['temporary', 'transient'], definition: '短暂的，转瞬即逝的', example: 'Fame, as many celebrities have lamented, is notoriously <b>transitory</b>, often fading faster than the ink on the tabloids that created it.' },
+            { word: 'hectic', synonyms: ['frantic', 'frenetic', 'frenzied', 'feverish'], definition: '狂热的，忙碌不堪的', example: 'The <b>hectic</b> pace of modern metropolitan life leaves many professionals feeling perpetually exhausted and chronically overworked.' },
+            { word: 'perversion', synonyms: ['deviance'], definition: '歪曲，变态，反常', example: 'The authoritarian regime’s <b>perversion</b> of justice was condemned by international observers who witnessed the sham trials.' },
+            { word: 'reveler', synonyms: ['merrymaker', 'partygoer'], definition: '狂欢者，纵酒作乐的人', example: 'Amidst the vibrant carnival, every <b>reveler</b> was adorned with elaborate costumes and feathered masks, dancing to the infectious rhythm of samba.' },
+            { word: 'stalemate', synonyms: ['deadlock'], definition: '僵局，和棋', example: 'The labor negotiations reached a frustrating <b>stalemate</b> after neither side was willing to compromise on the core issue of wage increases.' },
+            { word: 'insolence', synonyms: ['impertinence', 'impudence'], definition: '傲慢，无礼，厚颜无耻', example: 'The junior officer’s blatant <b>insolence</b> towards the commanding general resulted in an immediate court-martial proceeding.' },
+            { word: 'strenuous', synonyms: ['vigorous', 'energetic', 'arduous', 'tough'], definition: '费力的，艰苦的，精力充沛的', example: 'Completing the marathon was an incredibly <b>strenuous</b> undertaking that demanded not only physical endurance but also immense mental fortitude.' },
+            { word: 'jingoism', synonyms: ['extreme patriotism'], definition: '沙文主义，极端爱国主义', example: 'The politician’s inflammatory <b>jingoism</b> resonated with the masses during wartime, though it drew sharp criticism from pacifist intellectuals.' },
+            { word: 'strife', synonyms: ['conflict', 'friction'], definition: '冲突，争斗，摩擦', example: 'The multi-ethnic nation has been plagued by incessant sectarian <b>strife</b> for decades, making lasting peace seem like an elusive dream.' },
+            { word: 'smug', synonyms: ['complacent'], definition: '自鸣得意的，自满的', example: 'She wore a distinctly <b>smug</b> expression after soundly defeating her opponent in the debate, relishing her intellectual triumph.' },
+            { word: 'conflagration', synonyms: ['inferno'], definition: '大火，战火，冲突', example: 'The wildfire rapidly evolved into a massive <b>conflagration</b>, consuming thousands of hectares of ancient forest and threatening nearby villages.' },
+            { word: 'iconoclastic', synonyms: ['nonconformist', 'unconventional'], definition: '反传统的，打破旧习的', example: 'The artist’s <b>iconoclastic</b> approach to sculpture—using recycled industrial waste—challenged conventional definitions of beauty and art.' },
+            { word: 'whip sth up', synonyms: ['incite', 'provoke'], definition: '激起，煽动，搅起', example: 'The charismatic demagogue used fiery rhetoric to <b>whip up</b> the crowd’s anger against the established political order.' },
+            { word: 'avid', synonyms: ['acquisitive', 'avaricious'], definition: '渴望的，贪婪的，热心的', example: 'An <b>avid</b> collector of rare manuscripts, he would spend entire weekends scouring obscure auction houses for hidden treasures.' },
+            { word: 'pathetic', synonyms: ['pitiful'], definition: '可怜的，可悲的，差劲的', example: 'The abandoned puppy’s <b>pathetic</b> whimper melted the hearts of everyone in the vicinity, prompting an outpouring of sympathy and aid.' },
+            { word: 'deficiency', synonyms: ['insufficiency'], definition: '缺乏，不足，缺陷', example: 'A severe <b>deficiency</b> of essential nutrients in the diet can lead to a host of chronic ailments, including anemia and osteoporosis.' },
+            { word: 'preempt', synonyms: ['forestall'], definition: '先发制人，预先阻止', example: 'The intelligence agency acted swiftly to <b>preempt</b> a potential terrorist attack by intercepting communications and deploying undercover operatives.' },
+            { word: 'aloof', synonyms: ['distant'], definition: '冷淡的，疏远的，超然的', example: 'Despite being surrounded by adoring fans, the enigmatic actor remained <b>aloof</b>, rarely engaging in social media or public appearances.' },
+            { word: 'bilk', synonyms: ['swindle'], definition: '诈骗，骗取，使受骗', example: 'The sophisticated con artist managed to <b>bilk</b> the elderly widow out of her life savings through a complex investment fraud scheme.' },
+            { word: 'frivolous', synonyms: ['giddy'], definition: '轻浮的，琐碎的，无聊的', example: 'Her <b>frivolous</b> spending on designer handbags and luxury vacations eventually depleted the substantial inheritance she had received.' },
+            { word: 'dynamism', synonyms: ['energy'], definition: '活力，动态性，推动力', example: 'The young CEO’s extraordinary <b>dynamism</b> and vision revitalized the stagnant corporation, propelling it to the forefront of the industry.' },
+            { word: 'articulate', synonyms: ['eloquent'], definition: '善于表达的，口齿清晰的', example: 'The professor was remarkably <b>articulate</b>, capable of distilling complex philosophical concepts into lucid, engaging lectures that captivated students.' },
+            { word: 'put-down', synonyms: ['snub'], definition: '贬低，冷落，羞辱', example: 'The casual <b>put-down</b> regarding his academic credentials was intended to undermine his confidence during the high-stakes job interview.' },
+            { word: 'proximity', synonyms: ['closeness'], definition: '接近，邻近，亲近', example: 'The <b>proximity</b> of the chemical plant to the residential area raised serious health concerns among the local populace.' },
+            { word: 'qualified', synonyms: ['limited'], definition: '有限制的，有保留的，合格的', example: 'The board offered only <b>qualified</b> approval of the merger proposal, contingent upon stringent antitrust reviews and shareholder consent.' },
+            { word: 'gaudy', synonyms: ['garish'], definition: '俗艳的，花哨的，华而不实的', example: 'The casino’s <b>gaudy</b> interior, replete with flashing neon lights and gold-plated fixtures, exuded a sense of ostentatious vulgarity.' },
+            { word: 'encroach', synonyms: ['intrude'], definition: '侵占，侵犯，蚕食', example: 'The rapidly expanding suburban sprawl continues to <b>encroach</b> upon the pristine wetlands, threatening the delicate ecological balance.' },
+            { word: 'pristine', synonyms: ['immaculate'], definition: '崭新的，原始的，纯净的', example: 'The remote island’s <b>pristine</b> beaches, with powdery white sand and crystalline turquoise water, remained untouched by mass tourism.' },
+            { word: 'vivacity', synonyms: ['animation'], definition: '活泼，生机，活力', example: 'Her infectious <b>vivacity</b> and quick wit made her the undisputed center of attention at every social gathering she attended.' },
+            { word: 'measure against', synonyms: ['compare with', 'put into competition with'], definition: '与...相比较，与...竞争', example: 'In performance reviews, we must <b>measure</b> current results <b>against</b> the ambitious benchmarks set by the industry leaders.' },
+            { word: 'diversion', synonyms: ['entertainment'], definition: '消遣，转移，绕行', example: 'Reading classic literature served as a welcome <b>diversion</b> from the monotony of his tedious clerical job at the warehouse.' },
+            { word: 'banal', synonyms: ['trite'], definition: '陈腐的，平庸的，老套的', example: 'The motivational speaker’s speech was filled with <b>banal</b> clichés that offered no real insight to the jaded audience.' },
+            { word: 'squalor', synonyms: ['dirt', 'filth', 'grime'], definition: '肮脏，邋遢，贫困', example: 'The documentary vividly depicted the abject <b>squalor</b> in which the urban poor were forced to live, without adequate sanitation or shelter.' },
+            { word: 'disdain', synonyms: ['scorn'], definition: '鄙视，轻蔑，不屑', example: 'The aristocrat regarded the vulgar display of wealth with undisguised <b>disdain</b>, finding it utterly lacking in refinement.' },
+            { word: 'plush', synonyms: ['luxurious'], definition: '豪华的，舒适的，长毛绒的', example: 'They stayed at a <b>plush</b> resort in the Maldives, where private villas with infinity pools offered panoramic views of the ocean.' },
+            { word: 'grubby', synonyms: ['dirty', 'grimy', 'filthy'], definition: '肮脏的，邋遢的，卑鄙的', example: 'The children returned from the muddy expedition with <b>grubby</b> faces and clothes, but their eyes sparkled with the joy of adventure.' },
+            { word: 'precinct', synonyms: ['area'], definition: '区域，管辖区，界限', example: 'The historic shopping <b>precinct</b> was pedestrianized to create a car-free zone bustling with cafes and boutique stores.' },
+            { word: 'estrange', synonyms: ['alienate'], definition: '使疏远，使隔离，离间', example: 'The bitter inheritance dispute threatened to <b>estrange</b> the two brothers who had once shared an unbreakable bond.' },
+            { word: 'ratify', synonyms: ['confirm'], definition: '正式批准，认可，确认', example: 'The parliament is expected to <b>ratify</b> the landmark climate accord by the end of the fiscal year, signaling a major policy shift.' },
+            { word: 'appraise', synonyms: ['assess', 'evaluate'], definition: '评估，估价，鉴定', example: 'Before purchasing the antique, the curator called in an expert to <b>appraise</b> its authenticity and market value.' },
+            { word: 'deplore', synonyms: ['disapprove of'], definition: '谴责，悲叹，痛惜', example: 'Many human rights organizations <b>deplore</b> the government’s heavy-handed tactics against peaceful protestors.' },
+            { word: 'jingle', synonyms: ['slogan'], definition: '广告词，押韵口号，叮当声', example: 'The catchy advertising <b>jingle</b> was so memorable that it remained stuck in consumers’ heads for decades.' },
+            { word: 'ancillary', synonyms: ['additional'], definition: '辅助的，附属的，补充的', example: 'The primary course is informative, but the <b>ancillary</b> reading materials provided offer a deeper dive into the subject matter.' },
+            { word: 'condescending', synonyms: ['patronizing'], definition: '屈尊俯就的，傲慢的，带有优越感的', example: 'His <b>condescending</b> tone when explaining basic concepts to his colleagues only served to alienate them.' },
+            { word: 'malleable', synonyms: ['easily influenced'], definition: '可塑的，易受影响的，柔韧的', example: 'Children are highly <b>malleable</b> at a young age, absorbing both the virtues and the vices of their environment with equal ease.' },
+            { word: 'clatter', synonyms: ['rattle'], definition: '咔嗒声，嘈杂声，咯咯声', example: 'The sudden <b>clatter</b> of pots and pans from the kitchen startled the sleeping cat, who darted under the sofa.' },
+            { word: 'hype', synonyms: ['publicity'], definition: '大肆宣传，炒作，广告', example: 'Despite the enormous media <b>hype</b> surrounding its release, the blockbuster film ultimately received lukewarm reviews from critics.' },
+            { word: 'scruples', synonyms: ['qualms'], definition: '顾忌，顾虑，道德上的不安', example: 'The opportunistic journalist had no <b>scruples</b> about fabricating quotes to make the story more sensational.' },
+            { word: 'amenity', synonyms: ['pleasantness', 'agreeableness'], definition: '舒适，宜人，便利设施', example: 'The luxury apartment complex offers an array of <b>amenities</b>, including a rooftop pool, a fitness center, and a concierge service.' },
+            { word: 'succumb to', synonyms: ['yield to'], definition: '屈服于，屈从于，因...而死亡', example: 'After weeks of dieting, he eventually <b>succumbed to</b> the temptation of the decadent chocolate fudge cake.' },
+            { word: 'tawdry', synonyms: ['gaudy'], definition: '廉价而俗艳的，卑鄙的', example: 'The <b>tawdry</b> decorations in the cheap motel contrasted sharply with the elegant simplicity of the coastal landscape.' },
+            { word: 'hassle', synonyms: ['inconvenience'], definition: '麻烦，争论，困扰', example: 'Navigating through the labyrinthine airport terminals with heavy luggage proved to be a significant <b>hassle</b> for the elderly travelers.' },
+            { word: 'congenial', synonyms: ['pleasant', 'agreeable'], definition: '意气相投的，宜人的，适意的', example: 'She found the relaxed atmosphere of the coastal town highly <b>congenial</b> for her creative writing process.' },
+            { word: 'oppressive', synonyms: ['overwhelming'], definition: '压迫的，沉重的，难以忍受的', example: 'The <b>oppressive</b> humidity of the tropical rainforest made even the simplest physical exertion feel utterly exhausting.' },
+            { word: 'bracing', synonyms: ['invigorating'], definition: '令人振奋的，凉爽的，强身的', example: 'The sharp, <b>bracing</b> sea breeze that swept across the cliff top reinvigorated the weary hikers.' },
+            { word: 'taunt', synonyms: ['jeer'], definition: '嘲弄，讥讽，奚落', example: 'The rival supporters gathered outside the stadium to <b>taunt</b> the visiting team with provocative chants.' },
+            { word: 'mongrel', synonyms: ['cross-bred'], definition: '杂交的，杂种狗，混血儿', example: 'Their lovable family pet was a friendly <b>mongrel</b>, displaying a quirky combination of traits from various breeds.' },
+            { word: 'tumultuous', synonyms: ['disorderly'], definition: '骚乱的，狂暴的，激烈的', example: 'The nation experienced a <b>tumultuous</b> period of political transition following the sudden collapse of the authoritarian regime.' },
+            { word: 'precarious', synonyms: ['uncertain', 'insecure'], definition: '不稳定的，危险的，摇摇欲坠的', example: 'His financial situation remained extremely <b>precarious</b>, with mounting debts and no steady source of income.' },
+            { word: 'subdue', synonyms: ['conquer', 'defeat'], definition: '征服，压制，减轻', example: 'The police had to use non-lethal force to <b>subdue</b> the agitated protestor without causing serious injury.' },
+            { word: 'hybrid', synonyms: ['cross-breed'], definition: '混合物，杂种，混合词', example: 'The new plant species is a <b>hybrid</b> developed by cross-pollinating a drought-resistant cactus with a fragrant flowering shrub.' },
+            { word: 'turf', synonyms: ['area', 'sphere of influence'], definition: '地盘，势力范围，草皮', example: 'The tech giant is aggressively expanding its <b>turf</b> into the emerging field of artificial intelligence and machine learning.' },
+            { word: 'jarring', synonyms: ['clashing'], definition: '刺耳的，不和谐的，冲突的', example: 'The bright neon sign created a <b>jarring</b> visual contrast against the historical brick facade of the 18th-century building.' },
+            { word: 'juxtaposition', synonyms: ['comparison', 'contrast'], definition: '并列，对比，并置', example: 'The <b>juxtaposition</b> of extreme wealth and abject poverty in the metropolitan area was a stark indicator of social inequality.' },
+            { word: 'fortitude', synonyms: ['courage'], definition: '坚韧，刚毅，勇气', example: 'She faced the harrowing diagnosis with remarkable <b>fortitude</b>, inspiring everyone around her with her unwavering optimism.' },
+            { word: 'friction', synonyms: ['discord'], definition: '摩擦，不和，分歧', example: 'There was constant <b>friction</b> between the sales and marketing departments regarding the allocation of the quarterly budget.' },
+            { word: 'forbearance', synonyms: ['tolerance'], definition: '克制，宽容，忍耐', example: 'He showed extraordinary <b>forbearance</b> in dealing with the irate customer, defusing the situation with calm professionalism.' },
+            { word: 'exasperate', synonyms: ['infuriate'], definition: '使恼怒，激怒，惹恼', example: 'His habitual tardiness and flimsy excuses never failed to <b>exasperate</b> his meticulously punctual supervisor.' },
+            { word: 'exhilarate', synonyms: ['enliven', 'animate'], definition: '使愉快，使兴奋，使振奋', example: 'The crisp mountain air and the stunning panoramic views <b>exhilarated</b> the weary climbers, restoring their energy instantly.' },
+            { word: 'obscenity', synonyms: ['curse'], definition: '淫秽，猥亵，下流话', example: 'The novel was banned for its graphic <b>obscenity</b> and explicit descriptions of violence, sparking a heated debate on censorship.' },
+            { word: 'reservation', synonyms: ['reserve'], definition: '保留，预订，疑虑', example: 'Despite her enthusiasm, she expressed a significant <b>reservation</b> about the project’s feasibility given the tight deadline.' },
+            { word: 'brawl', synonyms: ['fight'], definition: '斗殴，争吵，骚乱', example: 'A violent <b>brawl</b> erupted in the crowded bar, involving dozens of patrons and resulting in multiple injuries.' },
+            { word: 'sporadic', synonyms: ['intermittent'], definition: '零星的，断断续续的，偶发的', example: 'Despite the ceasefire agreement, <b>sporadic</b> gunfire could still be heard echoing through the war-torn city streets.' },
+            { word: 'negligible', synonyms: ['trivial'], definition: '微不足道的，可忽略不计的', example: 'The statistical difference between the two experimental groups was <b>negligible</b>, suggesting the treatment had no significant effect.' },
+            { word: 'grimy', synonyms: ['stained', 'filthy'], definition: '满是污垢的，肮脏的', example: 'The <b>grimy</b> factory windows, caked with decades of soot, obscured the view of the dilapidated machinery inside.' },
+            { word: 'contagious', synonyms: ['infectious'], definition: '传染性的，有感染力的', example: 'The highly <b>contagious</b> strain of influenza spread rapidly through the dormitory, forcing the university to quarantine the building.' },
+            { word: 'stifle one\'s urge to do sth', synonyms: ['suppress'], definition: '抑制做某事的冲动，克制', example: 'She had to <b>stifle</b> her overwhelming urge <b>to</b> laugh out loud when her colleague’s toupee nearly flew off during the presentation.' },
+            { word: 'provisions', synonyms: ['supplies'], definition: '供应品，预备，条款', example: 'The mountaineering expedition carefully packed enough <b>provisions</b> to sustain the team for three weeks in the harsh, unforgiving terrain.' },
+            { word: 'miniature', synonyms: ['small-scale'], definition: '微型的，小规模的，袖珍的', example: 'The artisan created a stunning <b>miniature</b> replica of the entire medieval castle, complete with drawbridges and turrets.' },
+            { word: 'meticulous', synonyms: ['careful', 'conscientious'], definition: '一丝不苟的，严谨的，细致的', example: 'The forensic accountant was <b>meticulous</b> in examining every financial transaction, leaving no stone unturned to uncover the fraud.' },
+            { word: 'orate', synonyms: ['declaim'], definition: '演说，慷慨陈词，雄辩地讲', example: 'The seasoned politician loved to <b>orate</b> about the virtues of democracy, often employing dramatic gestures and rhetorical flourishes.' },
+            { word: 'exalted', synonyms: ['elated', 'exultant'], definition: '欣喜若狂的，兴奋的，崇高的', example: 'The young pianist felt truly <b>exalted</b> after receiving a standing ovation from the discerning audience at Carnegie Hall.' },
+            { word: 'impart', synonyms: ['communicate', 'pass on'], definition: '传授，告知，赋予', example: 'The master craftsman sought to <b>impart</b> his years of accumulated wisdom to his protege before retiring.' },
+            { word: 'sullen', synonyms: ['surly'], definition: '愠怒的，闷闷不乐的，阴沉的', example: 'He gave a <b>sullen</b> grunt in response to the cheerful greeting, clearly in a foul mood about the failed project.' },
+            { word: 'dogged', synonyms: ['tenacious', 'determined'], definition: '顽强的，坚持不懈的，固执的', example: 'Her <b>dogged</b> refusal to accept mediocrity drove her team to achieve unprecedented levels of innovation.' },
+            { word: 'rebuff', synonyms: ['rejection', 'snub'], definition: '断然拒绝，回绝，冷落', example: 'She felt deeply hurt by the blatant <b>rebuff</b> of her sincere offer to help, which was met with cold indifference.' },
+            { word: 'ululate', synonyms: ['wail'], definition: '哀号，号哭，尖声大叫', example: 'The grieving women began to <b>ululate</b> at the funeral, a traditional lament that echoed through the mountains.' },
+            { word: 'plaintive', synonyms: ['mournful'], definition: '悲哀的，哀怨的，忧郁的', example: 'The <b>plaintive</b> notes of the solitary violin drifted through the empty hall, evoking a sense of profound nostalgia.' },
+            { word: 'reproach', synonyms: ['disgrace'], definition: '责备，耻辱，丢脸', example: 'The corrupt official’s actions brought immense <b>reproach</b> upon the entire political party, tarnishing its reputation for decades.' },
+            { word: 'be immersed in', synonyms: ['be absorbed in', 'be engrossed in'], definition: '沉浸于，专注于', example: 'She was so deeply <b>immersed in</b> the intricate plot of the novel that she completely lost track of time and missed her dinner appointment.' },
+            { word: 'tuneful', synonyms: ['melodious'], definition: '旋律优美的，悦耳的，音调和谐的', example: 'The <b>tuneful</b> melodies of the street musician’s violin attracted a large crowd of appreciative listeners.' },
+            { word: 'stolid', synonyms: ['impassive', 'phlegmatic'], definition: '迟钝的，冷淡的，不易激动的', example: 'Despite the frantic chaos erupting around him, the seasoned soldier remained <b>stolid</b>, maintaining his composure under intense pressure.' },
+            { word: 'animate', synonyms: ['enliven'], definition: '使活泼，使有生气，激励', example: 'The charismatic host’s witty banter and infectious laughter never failed to <b>animate</b> the dullest of dinner parties.' },
+            { word: 'teeter', synonyms: ['totter', 'wobble'], definition: '摇摇欲坠，蹒跚，摇摆不定', example: 'The toddler began to <b>teeter</b> precariously on the edge of the step, reaching out for his mother’s steadying hand.' },
+            { word: 'repel', synonyms: ['revolt', 'disgust', 'repulse'], definition: '击退，排斥，使厌恶', example: 'The nauseating stench of decaying garbage was enough to <b>repel</b> even the most determined scavengers.' },
+            { word: 'despise', synonyms: ['detest'], definition: '鄙视，厌恶，看不起', example: 'She <b>despised</b> the hypocrisy of those who preached virtue while engaging in corrupt practices behind closed doors.' },
+            { word: 'defiant', synonyms: ['intransigent'], definition: '挑衅的，蔑视的，顽抗的', example: 'The political prisoner remained <b>defiant</b> in the face of interrogators, refusing to betray his comrades despite threats of severe punishment.' },
+            { word: 'perturbed', synonyms: ['upset', 'worried'], definition: '烦恼的，不安的，焦虑的', example: 'The finance minister appeared visibly <b>perturbed</b> by the unexpected drop in the nation’s currency reserves.' },
+            { word: 'gauche', synonyms: ['awkward', 'gawky'], definition: '笨拙的，粗鲁的，无礼的', example: 'His <b>gauche</b> attempt at flattery, involving clumsy compliments and inappropriate jokes, only made him seem more foolish.' },
+            { word: 'attribute', synonyms: ['quality', 'feature', 'characteristic', 'trait'], definition: '属性，特质，归因', example: 'Patience, resilience, and empathy are essential <b>attributes</b> for anyone hoping to succeed in the demanding field of social work.' }
+        ];
+
+        // ============================================================
+        // 应用状态
+        // ============================================================
+        const total = wordData.length;
+        let remaining = [...wordData];
+        let currentItem = null;
+        let correctAnswer = '';
+        let answered = false;
+        let score = 0;
+        let answeredCount = 0;
+
+        const sentenceDisplay = document.getElementById('sentenceDisplay');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const feedbackMsg = document.getElementById('feedbackMsg');
+        const definitionDisplay = document.getElementById('definitionDisplay');
+        const nextBtn = document.getElementById('nextBtn');
+        const progressText = document.getElementById('progressText');
+        const scoreNum = document.getElementById('scoreNum');
+        const progressFill = document.getElementById('progressFill');
+        const counterInfo = document.getElementById('counterInfo');
+        const restartBtn = document.getElementById('restartBtn');
+        const restartFromFinish = document.getElementById('restartFromFinish');
+        const mainArea = document.getElementById('mainArea');
+        const finishScreen = document.getElementById('finishScreen');
+        const finalScore = document.getElementById('finalScore');
+        const totalCount = document.getElementById('totalCount');
+
+        function shuffle(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function getDistractors(correctSyns, count = 3) {
+            const allSynonyms = [];
+            wordData.forEach(item => {
+                item.synonyms.forEach(syn => {
+                    const normalized = syn.trim().toLowerCase();
+                    if (!allSynonyms.includes(normalized)) {
+                        allSynonyms.push(normalized);
+                    }
+                });
+            });
+            const correctSet = new Set(correctSyns.map(s => s.trim().toLowerCase()));
+            const candidates = allSynonyms.filter(s => !correctSet.has(s));
+            shuffle(candidates);
+            return candidates.slice(0, count);
+        }
+
+        function pickCorrectDisplay(synonyms) {
+            return synonyms[Math.floor(Math.random() * synonyms.length)];
+        }
+
+        function buildOptions(correctDisplay, distractors) {
+            const opts = [correctDisplay, ...distractors];
+            shuffle(opts);
+            return opts;
+        }
+
+        function loadQuestion() {
+            if (remaining.length === 0) {
+                showFinishScreen();
+                return;
+            }
+
+            const idx = Math.floor(Math.random() * remaining.length);
+            currentItem = remaining[idx];
+            remaining.splice(idx, 1);
+
+            const { word, synonyms, definition, example } = currentItem;
+            const highlightedExample = example.replace(
+                new RegExp(`(${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi'),
+                '<span class="highlight-word">$1</span>'
+            );
+            sentenceDisplay.innerHTML = highlightedExample;
+
+            const correctDisplay = pickCorrectDisplay(synonyms);
+            correctAnswer = correctDisplay;
+
+            const distractors = getDistractors(synonyms, 3);
+            while (distractors.length < 3) {
+                distractors.push('??');
+            }
+            const optionValues = buildOptions(correctDisplay, distractors);
+            currentOptions = optionValues;
+
+            const letters = ['A', 'B', 'C', 'D'];
+            optionsContainer.innerHTML = '';
+            optionValues.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerHTML = `<span class="letter">${letters[i]}</span> ${opt}`;
+                btn.dataset.value = opt;
+                btn.addEventListener('click', () => handleOptionClick(btn, opt));
+                optionsContainer.appendChild(btn);
+            });
+
+            answered = false;
+            feedbackMsg.textContent = '';
+            feedbackMsg.className = 'feedback-msg';
+            definitionDisplay.style.display = 'none';
+            definitionDisplay.textContent = '';
+            nextBtn.disabled = true;
+
+            const done = total - remaining.length;
+            progressText.textContent = `第 ${done} / ${total} 题`;
+            progressFill.style.width = `${(done / total) * 100}%`;
+            counterInfo.textContent = `已答 ${answeredCount} 题`;
+            scoreNum.textContent = score;
+        }
+
+        function handleOptionClick(btn, value) {
+            if (answered) return;
+            answered = true;
+            answeredCount++;
+
+            const isCorrect = value === correctAnswer;
+
+            document.querySelectorAll('.option-btn').forEach(b => b.classList.add('disabled'));
+
+            document.querySelectorAll('.option-btn').forEach(b => {
+                const val = b.dataset.value;
+                if (val === correctAnswer) {
+                    b.classList.add('correct');
+                } else if (val === value && !isCorrect) {
+                    b.classList.add('wrong');
+                }
+            });
+
+            if (isCorrect) {
+                score++;
+                scoreNum.textContent = score;
+                feedbackMsg.textContent = '✅ 正确！';
+                feedbackMsg.className = 'feedback-msg correct-text';
+            } else {
+                feedbackMsg.textContent = `❌ 错误。正确近义词：${correctAnswer}`;
+                feedbackMsg.className = 'feedback-msg wrong-text';
+            }
+
+            // 显示释义
+            definitionDisplay.innerHTML = `<strong>📖 释义：</strong>${currentItem.definition}`;
+            definitionDisplay.style.display = 'block';
+
+            nextBtn.disabled = false;
+            counterInfo.textContent = `已答 ${answeredCount} 题`;
+        }
+
+        function nextQuestion() {
+            if (nextBtn.disabled) return;
+            loadQuestion();
+        }
+
+        function restart() {
+            remaining = [...wordData];
+            score = 0;
+            answeredCount = 0;
+            scoreNum.textContent = '0';
+            counterInfo.textContent = '已答 0 题';
+            finishScreen.classList.add('hidden');
+            mainArea.classList.remove('hidden');
+            nextBtn.disabled = true;
+            feedbackMsg.textContent = '';
+            feedbackMsg.className = 'feedback-msg';
+            definitionDisplay.style.display = 'none';
+            definitionDisplay.textContent = '';
+            shuffle(remaining);
+            loadQuestion();
+        }
+
+        function showFinishScreen() {
+            mainArea.classList.add('hidden');
+            finishScreen.classList.remove('hidden');
+            finalScore.textContent = score;
+            totalCount.textContent = total;
+            progressFill.style.width = '100%';
+            progressText.textContent = `第 ${total} / ${total} 题`;
+        }
+
+        nextBtn.addEventListener('click', nextQuestion);
+        restartBtn.addEventListener('click', restart);
+        restartFromFinish.addEventListener('click', restart);
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !nextBtn.disabled) {
+                nextQuestion();
+            }
+        });
+
+        shuffle(remaining);
+        loadQuestion();
+    </script>
+
+</body>
+</html>
